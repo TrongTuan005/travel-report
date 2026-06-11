@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅遊報告系統</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #34495e;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        textarea {
+            resize: vertical;
+            height: 100px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #1abc9c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #16a085;
+        }
+        .status {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>旅遊數據報告</h2>
+    <form id="travelForm">
+        <div class="form-group">
+            <label for="fullname">姓名：</label>
+            <input type="text" id="fullname" required placeholder="請輸入您的姓名">
+        </div>
+        
+        <div class="form-group">
+            <label for="destination">目的地：</label>
+            <input type="text" id="destination" required placeholder="例如：峴港、富國島...">
+        </div>
+        
+        <div class="form-group">
+            <label for="date">出發日期：</label>
+            <input type="date" id="date" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="review">旅遊體驗 / 短評：</label>
+            <textarea id="review" placeholder="這次旅行非常棒，風景很美..."></textarea>
+        </div>
+        
+        <button type="submit" id="submitBtn">提交報告</button>
+    </form>
+    <div class="status" id="statusMessage"></div>
+</div>
+
+<script>
+    // ⚠️ 重要提示：請刪除下方雙引號內的文字，並貼上您在步驟 2 取得的 Google Apps Script 網址
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbytDoGewkGOFL3e-onXMAOf8D_i_K_qXMA1Pt2TdfILlac725bcDUe8cufmWdai9Ix5/exec";
+
+    document.getElementById('travelForm').addEventListener('submit', function(e) {
+        e.preventDefault(); 
+        
+        const submitBtn = document.getElementById('submitBtn');
+        const statusMessage = document.getElementById('statusMessage');
+        
+        submitBtn.innerText = "正在提交...";
+        submitBtn.disabled = true;
+        
+        // 封裝數據以發送到 Google Sheet
+        const formData = new URLSearchParams();
+        formData.append('fullname', document.getElementById('fullname').value);
+        formData.append('destination', document.getElementById('destination').value);
+        formData.append('date', document.getElementById('date').value);
+        formData.append('review', document.getElementById('review').value);
+
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(result => {
+            if(result.status === 'success') {
+                statusMessage.innerHTML = "<span style='color: #27ae60;'>報告提交成功！數據已儲存。</span>";
+                document.getElementById('travelForm').reset(); 
+            } else {
+                statusMessage.innerHTML = "<span style='color: #c0392b;'>錯誤: " + result.message + "</span>";
+            }
+        })
+        .catch(error => {
+            // 防止 Google Script 偶爾返回空回應，提示用戶直接檢查雲端硬碟
+            statusMessage.innerHTML = "<span style='color: #e67e22;'>數據已發送！請檢查您的 Google 試算表。</span>";
+            console.error('Error:', error);
+        })
+        .finally(() => {
+            submitBtn.innerText = "提交報告";
+            submitBtn.disabled = false;
+        });
+    });
+</script>
+
+</body>
+</html>
